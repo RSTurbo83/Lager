@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Warenlager</title>
+<meta name="theme-color" content="#00a862">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lager">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e8f4ed);--mut:light-dark(#5b6068,#9db3a6);--line:light-dark(#e2e6e8,#1c3428);--mist:light-dark(#eafaf2,#0c2318);--g:#00a862;--gd:light-dark(#008a50,#2fd08a);--red:light-dark(#c8321f,#ff7d6b);--redbg:light-dark(#fdecea,#2a1210)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,.num{font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.01em}
+h2{font-size:22px;margin:0 0 12px;font-weight:700}
+.w{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;padding:0 14px;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+label{font-size:14px;color:var(--mut);display:grid;gap:4px}
+.pri{background:var(--g);border-color:var(--g);color:#fff}
+.hid{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--g);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 18px}
+header h1{margin:0;font-size:clamp(30px,7vw,44px);line-height:1.05}
+.stats{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:12px}
+.stats div{display:grid}.stats b{font-weight:700;font-size:26px;line-height:1.15}.stats span{font-size:13px;opacity:.9}
+#st{font-size:13px;margin-top:8px;opacity:.95}
+
+.scan{background:var(--mist);padding:18px 0 20px;border-bottom:1px solid var(--line)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;max-width:420px}
+.seg button{border:0;background:none}
+.seg button.on{background:var(--g);color:#fff}
+.seg button.out.on{background:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:14px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty input{width:72px;text-align:center;font-weight:600}
+.qty button{width:44px;padding:0;font-size:22px}
+#code{min-height:54px;font-weight:600;font-size:20px;border:2px solid var(--line)}
+.big{flex:1 1 240px}
+#camBtn{width:100%;min-height:64px;font-size:19px;margin-top:14px;border-radius:14px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.acts label.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:16px;cursor:pointer}
+#toast{margin-top:14px;padding:12px 14px;border-radius:10px;font-weight:600;background:var(--bg);border-left:6px solid var(--g)}
+#toast.bad{border-left-color:var(--red);background:var(--redbg)}
+#install{background:var(--ink);color:var(--bg);font-size:14px;padding:10px 0}
+
+#sheet{padding:20px 0;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+#fCode{color:var(--mut);margin:-6px 0 12px;font-variant-numeric:tabular-nums}
+
+.inv{padding:22px 0}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.head h2{margin:0}
+#q{max-width:320px}
+ul{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it .n{font-weight:600;cursor:pointer}
+.it .n small{display:block;font-weight:400;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.it .c{font-weight:700;font-size:24px;min-width:2ch;text-align:right}
+.it.low .c{color:var(--red)}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--red);background:var(--redbg);border-radius:6px;padding:1px 6px;margin-left:6px}
+.pm{display:flex;gap:6px}.pm button{width:44px;padding:0;font-size:20px}
+.empty{color:var(--mut);padding:18px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px}
+.chips button{flex:none;border-radius:999px;min-height:40px;font-weight:500;font-size:15px}
+.chips button b{margin-left:6px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.val{font-size:13px;color:var(--mut);text-align:right;display:block;font-weight:500}
+
+.log{background:var(--mist);padding:22px 0 32px}
+.mv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.mv .d{font-weight:700;width:3.5ch;text-align:right}
+.mv .d.p{color:var(--gd)}.mv .d.m{color:var(--red)}
+.mv time{color:var(--mut);font-size:13px}
+.data{padding:22px 0 40px}
+.data p{color:var(--mut);font-size:14px;margin:6px 0 0}
+
+#cam{position:fixed;inset:0;background:#000;z-index:10;display:flex;flex-direction:column}
+#vid{flex:1;width:100%;height:100%;object-fit:cover;min-height:0}
+.frame{position:absolute;left:8%;right:8%;top:32%;height:22%;border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none;transition:border-color .2s}
+.frame.hit{border-color:var(--g)}
+.camTop{position:absolute;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;gap:8px;justify-content:center}
+.camTop button{background:rgba(0,0,0,.55);color:#fff;border-color:rgba(255,255,255,.4)}
+.camTop button.on{background:var(--g);border-color:var(--g)}
+.camTop button.out.on{background:#c8321f;border-color:#c8321f}
+.camBar{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));background:rgba(0,0,0,.7);color:#fff;display:grid;gap:10px}
+#camMsg{font-weight:600;font-size:17px;min-height:2.6em}
+#camMsg.bad{color:#ff9d8f}
+.camBar .r{display:flex;gap:10px;align-items:center}
+.camBar .qty button,.camBar .qty input{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+#camX{margin-left:auto;background:#fff;color:#000;border:0;min-width:110px}
+</style></head><body>
+
+<header><div class="w">
+<h1>Warenlager</h1>
+<div class="stats"><div><b id="sV">–</b><span>Lagerwert (EK)</span></div><div><b id="sA">–</b><span>Artikel</span></div><div><b id="sQ">–</b><span>Stück</span></div><div><b id="sL">–</b><span>nachbestellen</span></div></div>
+<div id="st">Daten liegen nur auf diesem Gerät – mach ab und zu ein Backup (ganz unten).</div>
+</div></header>
+<div id="install" class="hid"><div class="w">Als App installieren: unten auf <b>Teilen</b> tippen → <b>Zum Home-Bildschirm</b>.</div></div>
+
+<section class="scan"><div class="w">
+<div class="seg" role="group" aria-label="Buchungsart"><button id="mIn" class="on">＋ Einbuchen</button><button id="mOut" class="out">－ Ausbuchen</button></div>
+<button id="camBtn" class="pri">📷 Mit Kamera scannen</button>
+<div class="row">
+  <div class="qty"><button id="qm" aria-label="Menge verringern">−</button><input id="qn" type="number" min="1" value="1" inputmode="numeric" aria-label="Menge"><button id="qp" aria-label="Menge erhöhen">+</button></div>
+  <label class="big">oder Code eintippen / Bluetooth-Scanner<input id="code" autocomplete="off" placeholder="Strichcode …" enterkeyhint="done"></label>
+</div>
+<div class="acts">
+  <button id="go">Buchen</button>
+  <label class="btn" for="photo">Foto auswählen</label><input id="photo" class="hid" type="file" accept="image/*">
+</div>
+<div id="toast" class="hid" role="status"></div>
+</div></section>
+
+<section id="sheet" class="hid"><div class="w">
+<h2 id="fT">Neuer Artikel</h2>
+<div id="fCode"></div>
+<form id="f" class="grid">
+  <label>Bezeichnung<input id="fN" required placeholder="z. B. Kobold Filtertüten FP200"></label>
+  <label>Kategorie<input id="fK" list="cats" placeholder="z. B. Kobold"></label>
+  <datalist id="cats"></datalist>
+  <label>Einkaufspreis pro Stück (€)<input id="fP" inputmode="decimal" placeholder="z. B. 12,90"></label>
+  <label>Lagerort<input id="fL" placeholder="z. B. Keller, Regal 2"></label>
+  <label id="fQl"><span>Bestand (Stück)</span><input id="fQ" type="number" min="0" inputmode="numeric" value="0"></label>
+  <label>Mindestbestand<input id="fM" type="number" min="0" inputmode="numeric" value="0"></label>
+  <div class="acts" style="grid-column:1/-1;margin:0"><button class="pri" type="submit">Speichern</button><button type="button" id="fX">Abbrechen</button><button type="button" id="fD" class="hid" style="color:var(--red)">Artikel löschen</button></div>
+</form>
+</div></section>
+
+<section class="inv"><div class="w">
+<div class="head"><h2>Bestand</h2><input id="q" type="search" placeholder="Suchen: Name, Code, Lagerort"></div>
+<div class="chips" id="chips"></div>
+<ul id="list"></ul>
+</div></section>
+
+<section class="log"><div class="w">
+<h2>Letzte Buchungen</h2>
+<ul id="moves"></ul>
+</div></section>
+
+<section class="data"><div class="w">
+<h2>Daten sichern</h2>
+<div class="acts" style="margin-top:0">
+  <button id="bak" class="pri">Backup speichern</button>
+  <button id="csv">Bestand als CSV (Excel)</button>
+  <label class="btn" for="imp">Backup / CSV laden</label><input id="imp" class="hid" type="file" accept=".json,.csv,application/json,text/csv,text/plain">
+</div>
+<p>Das Backup kannst du in „Dateien“ oder iCloud speichern. Beim Laden werden Artikel ergänzt bzw. aktualisiert, nichts wird gelöscht. Auch die CSV aus der alten Claude-Version lässt sich laden.</p>
+<p id="dataMsg"></p>
+</div></section>
+
+<div id="cam" class="hid">
+  <video id="vid" playsinline muted autoplay></video>
+  <div class="frame" id="frame"></div>
+  <div class="camTop"><button id="cIn" class="on">＋ Einbuchen</button><button id="cOut" class="out">－ Ausbuchen</button></div>
+  <div class="camBar">
+    <div id="camMsg">Strichcode in den Rahmen halten</div>
+    <div class="r"><div class="qty"><button id="cqm" aria-label="Menge verringern">−</button><input id="cqn" type="number" min="1" value="1" inputmode="numeric" aria-label="Menge"><button id="cqp" aria-label="Menge erhöhen">+</button></div><button id="camX">Fertig</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>(+n||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const money=v=>{v=String(v??'').trim().replace(/[€\s]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');const n=parseFloat(v);return isFinite(n)&&n>=0?Math.round(n*100)/100:0};
+const worth=i=>(+i.qty||0)*(+i.price||0);
+const fine=matchMedia('(pointer:fine)').matches;
+
+/* ---------- Speicher (nur auf diesem Gerät) ---------- */
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Speichern fehlgeschlagen – Speicher voll?',true);return false}}};
+let items=new Map(LS.get('wl-items',[]).map(i=>[i.code,i])),moves=LS.get('wl-moves',[]),mode='in',cat='',pendingQty=0;
+const saveItems=()=>LS.set('wl-items',[...items.values()]);
+function putItem(it){items.set(it.code,it);saveItems();renderAll()}
+function delItem(code){items.delete(code);saveItems();renderAll()}
+function addMove(m){moves.unshift(m);moves=moves.slice(0,200);LS.set('wl-moves',moves);renderMoves()}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent))$('#install').classList.remove('hid');
+
+/* ---------- Anzeige ---------- */
+function renderAll(){renderStats();renderChips();renderList()}
+function renderStats(){
+  const a=[...items.values()];
+  $('#sV').textContent=eur(a.reduce((s,i)=>s+worth(i),0));
+  $('#sA').textContent=a.length;
+  $('#sQ').textContent=a.reduce((s,i)=>s+(+i.qty||0),0).toLocaleString('de-DE');
+  $('#sL').textContent=a.filter(i=>(+i.min||0)>0&&(+i.qty||0)<(+i.min)).length;
+}
+function renderChips(){
+  const m=new Map();for(const i of items.values()){const k=i.cat||'Ohne Kategorie';m.set(k,(m.get(k)||0)+worth(i))}
+  const ks=[...m.keys()].sort((a,b)=>a.localeCompare(b,'de'));
+  if(cat&&!m.has(cat))cat='';
+  $('#cats').innerHTML=ks.filter(k=>k!=='Ohne Kategorie').map(k=>`<option value="${esc(k)}">`).join('');
+  $('#chips').innerHTML=!ks.length?'':[`<button data-k="" class="${cat?'':'on'}">Alle<b>${esc(eur([...m.values()].reduce((a,b)=>a+b,0)))}</b></button>`,...ks.map(k=>`<button data-k="${esc(k)}" class="${cat===k?'on':''}">${esc(k)}<b>${esc(eur(m.get(k)))}</b></button>`)].join('');
+}
+function renderList(){
+  const q=$('#q').value.trim().toLowerCase();
+  const a=[...items.values()].filter(i=>!cat||(i.cat||'Ohne Kategorie')===cat).filter(i=>!q||[i.name,i.code,i.loc,i.cat].join(' ').toLowerCase().includes(q)).sort((x,y)=>(x.name||'').localeCompare(y.name||'','de'));
+  if(!a.length){$('#list').innerHTML='<li class="empty">'+(items.size?'Nichts gefunden.':'Noch keine Artikel. Scanne einen Strichcode, um den ersten Artikel anzulegen.')+'</li>';return}
+  $('#list').innerHTML=a.map(i=>{const low=(+i.min||0)>0&&(+i.qty||0)<(+i.min);const c=esc(i.code);return`<li class="it${low?' low':''}">
+  <div class="n" data-e="${c}" role="button" tabindex="0">${esc(i.name||'(ohne Namen)')}${low?'<span class="tag">nachbestellen</span>':''}<small>${i.cat?esc(i.cat)+' · ':''}${c}${i.loc?' · '+esc(i.loc):''}${+i.min?' · min. '+esc(i.min):''}${+i.price?' · EK '+esc(eur(i.price)):''}</small></div>
+  <div class="c">${esc(+i.qty||0)}${+i.price?`<span class="val">${esc(eur(worth(i)))}</span>`:''}</div>
+  <div class="pm"><button data-m="${c}" aria-label="Eins ausbuchen">−</button><button data-p="${c}" aria-label="Eins einbuchen">+</button></div></li>`}).join('');
+}
+function renderMoves(){
+  const m=moves.slice(0,40);
+  if(!m.length){$('#moves').innerHTML='<li class="empty">Noch keine Buchungen.</li>';return}
+  $('#moves').innerHTML=m.map(x=>{const d=new Date(x.t);return`<li class="mv"><span class="d ${x.d>0?'p':'m'}">${x.d>0?'+':''}${esc(x.d)}</span><span>${esc(x.name||x.code)} <small style="color:var(--mut)">→ ${esc(x.after)} Stk.</small></span><time>${d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</time></li>`}).join('');
+}
+let tT;
+function toast(msg,bad){
+  const t=$('#toast');t.textContent=msg;t.className=bad?'bad':'';clearTimeout(tT);tT=setTimeout(()=>t.classList.add('hid'),6000);
+  const c=$('#camMsg');c.textContent=msg;c.className=bad?'bad':'';
+}
+let ac=null;
+function beep(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ok?1200:300;g.gain.value=.08;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+(ok?.08:.25))}catch(e){}}
+
+/* ---------- Buchen ---------- */
+function book(code,delta){
+  const it=items.get(code);if(!it)return false;
+  const before=+it.qty||0;
+  if(before+delta<0){toast(`Nur ${before} Stk. von „${it.name}“ auf Lager – nicht genug zum Ausbuchen.`,true);beep(false);return false}
+  const after=before+delta;
+  putItem({...it,qty:after,upd:Date.now()});addMove({t:Date.now(),code,name:it.name,d:delta,after});
+  toast(`${delta>0?'Eingebucht':'Ausgebucht'}: ${Math.abs(delta)} × ${it.name} · jetzt ${after} Stk.`+((+it.min||0)>0&&after<+it.min?' · unter Mindestbestand!':''));beep(true);
+  return true;
+}
+const qty=()=>Math.max(1,parseInt($('#qn').value,10)||1);
+function setQty(n){n=Math.max(1,n|0||1);$('#qn').value=n;$('#cqn').value=n}
+function handle(raw){
+  const code=String(raw||'').trim();if(!code)return;
+  $('#code').value='';
+  const d=mode==='in'?qty():-qty();
+  if(items.has(code)){if(book(code,d))setQty(1);return true}
+  beep(false);pendingQty=mode==='in'?qty():0;closeCam();
+  openForm(null,code);
+  toast(mode==='in'?`Neuer Code ${code} – bitte Artikel anlegen, dann werden ${pendingQty} Stk. eingebucht.`:`Unbekannter Code ${code} – bitte erst als Artikel anlegen.`,true);
+  return false;
+}
+
+/* ---------- Formular ---------- */
+function openForm(code,newCode){
+  const it=code?items.get(code):{code:newCode,name:'',loc:'',qty:pendingQty,min:0,cat:cat&&cat!=='Ohne Kategorie'?cat:'',price:0};
+  $('#fT').textContent=code?'Artikel bearbeiten':'Neuer Artikel';
+  $('#fCode').textContent='Strichcode: '+it.code;$('#f').dataset.code=it.code;
+  $('#fN').value=it.name||'';$('#fK').value=it.cat||'';$('#fP').value=+it.price?String(it.price).replace('.',','):'';
+  $('#fL').value=it.loc||'';$('#fQ').value=+it.qty||0;$('#fM').value=+it.min||0;
+  $('#fQl span').textContent=code?'Bestand (Inventur-Korrektur)':'Anfangsbestand (Stück)';
+  $('#fD').classList.toggle('hid',!code);$('#fD').textContent='Artikel löschen';$('#fD').dataset.sure='';
+  $('#sheet').classList.remove('hid');$('#sheet').scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>$('#fN').focus({preventScroll:true}),300);
+}
+function closeForm(){$('#sheet').classList.add('hid');pendingQty=0}
+$('#f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const code=$('#f').dataset.code,old=items.get(code);
+  const it={code,name:$('#fN').value.trim(),cat:$('#fK').value.trim(),price:money($('#fP').value),loc:$('#fL').value.trim(),qty:Math.max(0,parseInt($('#fQ').value,10)||0),min:Math.max(0,parseInt($('#fM').value,10)||0),upd:Date.now()};
+  putItem(it);
+  const diff=it.qty-(old?+old.qty||0:0);
+  if(diff)addMove({t:Date.now(),code,name:it.name,d:diff,after:it.qty});
+  toast(old?`„${it.name}“ gespeichert.`:`„${it.name}“ angelegt${it.qty?' · '+it.qty+' Stk. eingebucht':''}.`);beep(true);closeForm();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+$('#fX').onclick=closeForm;
+$('#fD').onclick=()=>{
+  const b=$('#fD');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Wirklich löschen? Nochmal tippen';return}
+  const code=$('#f').dataset.code,n=items.get(code)?.name;delItem(code);toast(`„${n}“ gelöscht.`);closeForm();
+};
+
+/* ---------- Bedienung ---------- */
+function setMode(m){mode=m;for(const[a,b]of[['#mIn','#cIn'],['#mOut','#cOut']]){const on=(a==='#mIn')===(m==='in');$(a).classList.toggle('on',on);$(b).classList.toggle('on',on)}$('#go').textContent=m==='in'?'Einbuchen':'Ausbuchen'}
+$('#mIn').onclick=$('#cIn').onclick=()=>setMode('in');$('#mOut').onclick=$('#cOut').onclick=()=>setMode('out');setMode('in');
+$('#qm').onclick=$('#cqm').onclick=()=>setQty(qty()-1);$('#qp').onclick=$('#cqp').onclick=()=>setQty(qty()+1);
+$('#qn').oninput=()=>{$('#cqn').value=$('#qn').value};$('#cqn').oninput=()=>{$('#qn').value=$('#cqn').value};
+$('#code').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key==='Tab')&&$('#code').value.trim()){e.preventDefault();handle($('#code').value)}});
+$('#go').onclick=()=>handle($('#code').value);
+$('#q').addEventListener('input',renderList);
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;cat=b.dataset.k;renderChips();renderList()});
+$('#list').addEventListener('click',e=>{
+  const t=e.target.closest('[data-e],[data-m],[data-p]');if(!t)return;
+  if(t.dataset.e)openForm(t.dataset.e);else if(t.dataset.m)book(t.dataset.m,-1);else book(t.dataset.p,1);
+});
+$('#list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.e)openForm(e.target.dataset.e)});
+/* Bluetooth-/USB-Scanner auch ohne Fokus im Feld */
+let buf='',last=0;
+document.addEventListener('keydown',e=>{
+  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+  const now=Date.now();if(now-last>100)buf='';last=now;
+  if(e.key==='Enter'){if(buf.length>=3){e.preventDefault();handle(buf)}buf='';return}
+  if(e.key.length===1)buf+=e.key;
+});
+
+/* ---------- Live-Kamera ---------- */
+let reader=null,lastCode='',lastT=0;
+function hints(){
+  const h=new Map(),F=ZXing.BarcodeFormat;
+  h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE,F.DATA_MATRIX]);
+  return h;
+}
+async function openCam(){
+  if(!window.ZXing){toast('Scanner konnte nicht laden – beim ersten Start bitte mit Internet öffnen.',true);return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera hier nicht verfügbar. Bitte die App über Safari bzw. vom Home-Bildschirm öffnen.',true);return}
+  beep(true);
+  $('#cam').classList.remove('hid');document.body.style.overflow='hidden';
+  $('#camMsg').textContent='Strichcode in den Rahmen halten';$('#camMsg').className='';
+  reader=new ZXing.BrowserMultiFormatReader(hints(),250);
+  try{
+    await reader.decodeFromConstraints({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}},$('#vid'),r=>{
+      if(!r||!reader)return;
+      const c=r.getText(),now=Date.now();
+      if(c===lastCode&&now-lastT<2500)return;
+      lastCode=c;lastT=now;
+      $('#frame').classList.add('hit');setTimeout(()=>$('#frame').classList.remove('hit'),500);
+      handle(c);
+    });
+  }catch(e){closeCam();toast('Kamera nicht erlaubt. iPhone: Einstellungen → Apps → Safari → Kamera → „Erlauben“, dann nochmal versuchen.',true)}
+}
+function closeCam(){
+  if(reader){try{reader.reset()}catch(e){}reader=null}
+  const v=$('#vid');if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}
+  $('#cam').classList.add('hid');document.body.style.overflow='';
+}
+$('#camBtn').onclick=openCam;$('#camX').onclick=closeCam;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)closeCam()});
+
+/* ---------- Foto ---------- */
+async function decodePhoto(f){
+  const img=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  if('BarcodeDetector' in window){try{const r=await new BarcodeDetector().detect(c);if(r[0])return r[0].rawValue}catch(e){}}
+  const r=await new ZXing.BrowserMultiFormatReader(hints()).decodeFromImageUrl(c.toDataURL('image/jpeg',.92));
+  return r.getText();
+}
+$('#photo').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  toast('Strichcode wird gelesen …');
+  try{handle(await decodePhoto(f))}catch(err){toast('Kein Strichcode erkannt – Code scharf und gut beleuchtet fotografieren oder eintippen.',true);beep(false)}
+});
+
+/* ---------- Backup / Export / Import ---------- */
+const stamp=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+async function giveFile(name,text,type){
+  const file=new File([text],name,{type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return 'Gespeichert/geteilt.'}}
+  catch(e){if(e&&e.name==='AbortError')return 'Abgebrochen.'}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return 'Datei wurde heruntergeladen.';
+}
+$('#bak').onclick=async()=>{$('#dataMsg').textContent=await giveFile('Lager-Backup_'+stamp()+'.json',JSON.stringify({app:'warenlager',v:1,items:[...items.values()],moves},null,1),'application/json')};
+$('#csv').onclick=async()=>{
+  const de=n=>(+n||0).toFixed(2).replace('.',',');
+  const rows=[['Strichcode','Bezeichnung','Kategorie','Lagerort','Bestand','Mindestbestand','Einkaufspreis (EUR)','Lagerwert (EUR)'],...[...items.values()].sort((x,y)=>(x.name||'').localeCompare(y.name||'','de')).map(i=>[i.code,i.name,i.cat,i.loc,i.qty,i.min,de(i.price),de(worth(i))])];
+  const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  $('#dataMsg').textContent=await giveFile('Lagerbestand_'+stamp()+'.csv',csv,'text/csv');
+};
+function parseCSV(t){
+  t=t.replace(/^﻿/,'');const sep=(t.split('\n')[0].match(/;/g)||[]).length>=(t.split('\n')[0].match(/,/g)||[]).length?';':',';
+  const rows=[];let r=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===sep){r.push(f);f=''}else if(ch==='\n'){r.push(f);rows.push(r);r=[];f=''}else if(ch!=='\r')f+=ch}
+  if(f||r.length){r.push(f);rows.push(r)}
+  return rows.filter(x=>x.some(v=>v.trim()));
+}
+$('#imp').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let n=0;
+  try{
+    const text=await f.text();
+    if(text.trim().startsWith('{')){
+      const d=JSON.parse(text);
+      for(const it of d.items||[])if(it&&it.code){items.set(String(it.code),{...it,code:String(it.code)});n++}
+      const seen=new Set(moves.map(m=>m.t+'|'+m.code));
+      moves=[...moves,...(d.moves||[]).filter(m=>m&&!seen.has(m.t+'|'+m.code))].sort((a,b)=>b.t-a.t).slice(0,200);LS.set('wl-moves',moves);
+    }else{
+      const rows=parseCSV(text),h=rows.shift().map(x=>x.trim().toLowerCase());
+      const col=(...ns)=>h.findIndex(x=>ns.some(k=>x.startsWith(k)));
+      const ci={code:col('strichcode','code','ean'),name:col('bezeichnung','name','artikel'),cat:col('kategorie'),loc:col('lagerort'),qty:col('bestand','menge'),min:col('mindest'),price:col('einkaufspreis','ek','preis')};
+      if(ci.code<0)throw new Error('Spalte „Strichcode“ fehlt');
+      for(const r of rows){const g=k=>ci[k]>=0?(r[ci[k]]||'').trim():'';const code=g('code');if(!code)continue;const old=items.get(code)||{};
+        items.set(code,{...old,code,name:g('name')||old.name||'',cat:g('cat')||old.cat||'',loc:g('loc')||old.loc||'',qty:ci.qty>=0?Math.max(0,parseInt(g('qty'),10)||0):(old.qty||0),min:ci.min>=0?Math.max(0,parseInt(g('min'),10)||0):(old.min||0),price:ci.price>=0?money(g('price')):(old.price||0),upd:Date.now()});n++}
+    }
+    saveItems();renderAll();renderMoves();$('#dataMsg').textContent=`${n} Artikel geladen.`;
+  }catch(err){$('#dataMsg').textContent='Datei konnte nicht gelesen werden: '+(err.message||err)}
+});
+
+renderAll();renderMoves();
+}
+</script>
+</body></html>
