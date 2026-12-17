@@ -81,6 +81,13 @@ ul{list-style:none;margin:0;padding:0}
 .data{padding:22px 0 40px}
 .data p{color:var(--mut);font-size:14px;margin:6px 0 0}
 
+#ask{position:fixed;inset:0;z-index:11;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+#ask .box{background:var(--bg);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:22px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}
+#ask h2{margin:0 0 4px;text-align:center}
+#ask .big2{min-height:72px;font-size:21px;border-radius:14px;border:0;color:#fff}
+#askIn{background:var(--g)}#askOut{background:#c8321f}
+#ask .qty{justify-content:center}
+#ask .lbl{text-align:center;font-size:14px;color:var(--mut)}
 #cam{position:fixed;inset:0;background:#000;z-index:10;display:flex;flex-direction:column}
 #vid{flex:1;width:100%;height:100%;object-fit:cover;min-height:0}
 .frame{position:absolute;left:8%;right:8%;top:32%;height:22%;border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none;transition:border-color .2s}
@@ -154,6 +161,17 @@ ul{list-style:none;margin:0;padding:0}
 <p>Das Backup kannst du in „Dateien“ oder iCloud speichern. Beim Laden werden Artikel ergänzt bzw. aktualisiert, nichts wird gelöscht. Auch die CSV aus der alten Claude-Version lässt sich laden.</p>
 <p id="dataMsg"></p>
 </div></section>
+
+<div id="ask" class="hid" role="dialog" aria-modal="true" aria-labelledby="askT">
+  <div class="box">
+    <h2 id="askT">Was möchtest du machen?</h2>
+    <div class="lbl">Menge pro Scan</div>
+    <div class="qty"><button id="aqm" aria-label="Menge verringern">−</button><input id="aqn" type="number" min="1" value="1" inputmode="numeric" aria-label="Menge"><button id="aqp" aria-label="Menge erhöhen">+</button></div>
+    <button id="askIn" class="big2">＋ Einbuchen</button>
+    <button id="askOut" class="big2">－ Ausbuchen</button>
+    <button id="askX">Abbrechen</button>
+  </div>
+</div>
 
 <div id="cam" class="hid">
   <video id="vid" playsinline muted autoplay></video>
@@ -241,7 +259,7 @@ function handle(raw){
   const code=String(raw||'').trim();if(!code)return;
   $('#code').value='';
   const d=mode==='in'?qty():-qty();
-  if(items.has(code)){if(book(code,d))setQty(1);return true}
+  if(items.has(code)){if(book(code,d)&&!reader)setQty(1);return true}
   beep(false);pendingQty=mode==='in'?qty():0;closeCam();
   openForm(null,code);
   toast(mode==='in'?`Neuer Code ${code} – bitte Artikel anlegen, dann werden ${pendingQty} Stk. eingebucht.`:`Unbekannter Code ${code} – bitte erst als Artikel anlegen.`,true);
@@ -318,7 +336,7 @@ async function openCam(){
     await reader.decodeFromConstraints({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}},$('#vid'),r=>{
       if(!r||!reader)return;
       const c=r.getText(),now=Date.now();
-      if(c===lastCode&&now-lastT<2500)return;
+      if(c===lastCode&&now-lastT<2000){lastT=now;return}
       lastCode=c;lastT=now;
       $('#frame').classList.add('hit');setTimeout(()=>$('#frame').classList.remove('hit'),500);
       handle(c);
@@ -330,7 +348,14 @@ function closeCam(){
   const v=$('#vid');if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}
   $('#cam').classList.add('hid');document.body.style.overflow='';
 }
-$('#camBtn').onclick=openCam;$('#camX').onclick=closeCam;
+function askMode(){$('#aqn').value=qty();$('#ask').classList.remove('hid');document.body.style.overflow='hidden'}
+function closeAsk(){$('#ask').classList.add('hid');document.body.style.overflow=''}
+function startWith(m){lastCode='';setQty(parseInt($('#aqn').value,10)||1);setMode(m);closeAsk();openCam()}
+$('#camBtn').onclick=askMode;$('#camX').onclick=closeCam;
+$('#askIn').onclick=()=>startWith('in');$('#askOut').onclick=()=>startWith('out');$('#askX').onclick=closeAsk;
+$('#aqm').onclick=()=>{$('#aqn').value=Math.max(1,(parseInt($('#aqn').value,10)||1)-1)};
+$('#aqp').onclick=()=>{$('#aqn').value=(parseInt($('#aqn').value,10)||1)+1};
+$('#ask').addEventListener('click',e=>{if(e.target.id==='ask')closeAsk()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)closeCam()});
 
 /* ---------- Foto ---------- */
